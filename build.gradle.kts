@@ -1,6 +1,5 @@
 plugins {
-    kotlin("jvm") version "2.1.20"
-    `maven-publish`
+    id("java")
 }
 
 group = "org.entur"
@@ -11,15 +10,12 @@ repositories {
 }
 
 dependencies {
-    testImplementation(kotlin("test"))
-    testImplementation("org.jetbrains.kotlin:kotlin-test")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation("org.junit.jupiter:junit-jupiter")
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.12.1")
     testImplementation("org.junit.jupiter:junit-jupiter-params:5.12.1")
 }
 
 tasks.test {
     useJUnitPlatform()
-}
-kotlin {
-    jvmToolchain(21)
 }

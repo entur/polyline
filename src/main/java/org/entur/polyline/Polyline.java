@@ -1,7 +1,9 @@
 package org.entur.polyline;
 
-import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 
 public class Polyline {
@@ -79,62 +81,89 @@ public class Polyline {
     }
 
     /**
-     * Encodes a list of coordinates to a polyline string.
+     * Decodes a polyline string to a list of Coordinates.
      *
      * @param polyline A polyline string of the coordinates
-     * @return List of coordinates. Each inner set is a set of 2 points, first being latitude and second longitude
+     * @return List of coordinate objets with latitude and longitude
      */
     public static List<Coordinate> decode(String polyline) {
-        List<Coordinate> result = new ArrayList<>();
+        return decodeStream(polyline).toList();
+    }
 
-        int latitude = 0;
-        int longitude = 0;
+    /**
+     * Sets up a stream to decode a polyline. Each iteration on the stream can consume multiple characters from the stream
+     * to generate the correct coordinate. The stream utilizes the iterator supported by {@link #decodeIterator(String)}
+     * The stream does not support parallel execution due to the nature of polyline strings
+     *
+     * @param polyline A polyline string of the coordinates
+     * @return A streamable generating coordinate objets with latitude and longitude
+     */
+    public static Stream<Coordinate> decodeStream(String polyline) {
+        Iterable<Coordinate> iterable = () -> decodeIterator(polyline);
+        return StreamSupport.stream(iterable.spliterator(), false);
+    }
 
-        var index = 0;
-        while (index < polyline.length()) {
-            int coordinate = 0;
-            int chunkCount = 0;
-            int byteValue;
+    /**
+     * Sets up an iterator to decode a polyline. Each iteration on the iterator can consume multiple characters from the stream
+     * to generate the correct coordinate.
+     * The iterator does not support parallel execution due to the nature of polyline strings
+     *
+     * @param polyline A polyline string of the coordinates
+     * @return An iterator generating coordinate objets with latitude and longitude
+     */
+    public static Iterator<Coordinate> decodeIterator(String polyline) {
+        return new Iterator<>() {
+            int index = 0;
+            int latitude = 0;
+            int longitude = 0;
 
-
-            do {
-                //Read the next value with the base 64 removed
-                byteValue = polyline.charAt(index++) - 63;
-                //Get the 5 bit value from what we read, the 6th bit is always metadata.
-                //Then shift it by 5 bits times what we have read.
-                //We can then use OR to add it to the data we have from before as it wont have data on the bit shifted place
-                coordinate = coordinate | ((byteValue & 0x1F) << (5 * chunkCount++));
-                //Repeat this while there is 6 or more bits set. The algorithm forces 6th bit set each time there is more
-            } while ((byteValue & 0x20) == 0x20);
-
-            //If the first bit is 1 we know this is a negative according algorithm so we inverse it.
-            if ((coordinate & 1) == 1) {
-                latitude += ~coordinate >> 1;
-            } else {
-                latitude += coordinate >> 1;
+            @Override
+            public boolean hasNext() {
+                return index < polyline.length();
             }
 
-            //Repeat this for longitude
-            chunkCount = 0;
-            coordinate = 0;
+            @Override
+            public Coordinate next() {
+                int coordinate = 0;
+                int chunkCount = 0;
+                int byteValue;
+                do {
+                    //Read the next value with the base 64 removed
+                    byteValue = polyline.charAt(index++) - 63;
+                    //Get the 5 bit value from what we read, the 6th bit is always metadata.
+                    //Then shift it by 5 bits times what we have read.
+                    //We can then use OR to add it to the data we have from before as it wont have data on the bit shifted place
+                    coordinate = coordinate | ((byteValue & 0x1F) << (5 * chunkCount++));
+                    //Repeat this while there is 6 or more bits set. The algorithm forces 6th bit set each time there is more
+                } while ((byteValue & 0x20) == 0x20);
 
-            // Duplicate code for a reason, the method would need to return both index and the value we found
-            // Looping internally would require an if
-            // So to make the code faster we just duplicate the code here making it easier for the compiler to optimize
-            do {
-                byteValue = polyline.charAt(index++) - 63;
-                coordinate = coordinate | ((byteValue & 0x1F) << (5 * chunkCount++));
-            } while ((byteValue & 0x20) == 0x20);
+                //If the first bit is 1 we know this is a negative according algorithm so we inverse it.
+                if ((coordinate & 1) == 1) {
+                    latitude += ~coordinate >> 1;
+                } else {
+                    latitude += coordinate >> 1;
+                }
 
-            //If the first bit is 1 we know this is a negative according algorithm so we inverse it.
-            if ((coordinate & 1) == 1) {
-                longitude += ~coordinate >> 1;
-            } else {
-                longitude += coordinate >> 1;
+                //Repeat this for longitude
+                chunkCount = 0;
+                coordinate = 0;
+
+                // Duplicate code for a reason, the method would need to return both index and the value we found
+                // Looping internally would require an if
+                // So to make the code faster we just duplicate the code here making it easier for the compiler to optimize
+                do {
+                    byteValue = polyline.charAt(index++) - 63;
+                    coordinate = coordinate | ((byteValue & 0x1F) << (5 * chunkCount++));
+                } while ((byteValue & 0x20) == 0x20);
+
+                //If the first bit is 1 we know this is a negative according algorithm so we inverse it.
+                if ((coordinate & 1) == 1) {
+                    longitude += ~coordinate >> 1;
+                } else {
+                    longitude += coordinate >> 1;
+                }
+                return new Coordinate(latitude / POWER, longitude / POWER);
             }
-
-            result.add(new Coordinate(latitude / POWER, longitude / POWER));
-        }
-        return result;
+        };
     }
 }
