@@ -170,6 +170,30 @@ class PolylineTest {
                                 new Coordinate(59.90884, 10.74524)
                         ).toList(),
                         "{ntlJyes`AAKEOQOCCIAGHE^?X?jBCVCL??I@C?IAE[COAK?c@BaB@]?]?[@Y??BK?QAOCKCIECEAE?IHEJAJ?L@J@JDJBBDB??@P@T@VAd@EvB?@?@A^?^Af@CvAE~A?N?NA\\?B?BAD?LAp@ItDAj@ElBA\\APGTAJ??@B^^HJjBlBLJLLtDfDFH@?BBFFdB~ALJFHNNLNNRNLnAlAJFHFZXJJ??DYJk@"
+                ),
+                Arguments.of(
+                        Stream.of(
+                                new Coordinate(68.41127, 15.99475),
+                                new Coordinate(68.42743, 16.00029),
+                                new Coordinate(68.44191, 16.00656),
+                                new Coordinate(68.46152, 16.03488),
+                                new Coordinate(68.47584, 16.08065),
+                                new Coordinate(68.49604, 16.09542),
+                                new Coordinate(68.53255, 16.11328),
+                                new Coordinate(68.55684, 16.08432),
+                                new Coordinate(68.53299, 16.1613),
+                                new Coordinate(68.56261, 16.23324),
+                                new Coordinate(68.56643, 16.34311),
+                                new Coordinate(68.56016, 16.43704),
+                                new Coordinate(68.56885, 16.51198),
+                                new Coordinate(68.58534, 16.50219),
+                                new Coordinate(68.61412, 16.5374),
+                                new Coordinate(68.6299, 16.56179),
+                                new Coordinate(68.62502, 16.59252),
+                                new Coordinate(68.60674, 16.56902),
+                                new Coordinate(68.58669, 16.57142)
+                        ).toList(),
+                        "mqp`Le~r`B_dBsa@oyAef@qyB_pDoxAa}Gg}Bi{AecFsnByvC~sD`tCc`NcxDs`M{VumTdf@ajQiu@ksMafBd|@{rDa{EsaBmwCn]a_EfqBzqCh|B_N"
                 )
         );
     }
