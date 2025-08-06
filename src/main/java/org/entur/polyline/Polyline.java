@@ -27,8 +27,8 @@ public class Polyline {
 
             //Step 2
             //As the polyline uses distances from previous point we do an extra step to change the current one based on the previous one
-            int bigDecimalLat = (int) (lat * POWER);
-            int bigDecimalLon = (int) (lon * POWER);
+            int bigDecimalLat = (int) Math.round(lat * POWER);
+            int bigDecimalLon = (int) Math.round(lon * POWER);
             int rawLatNumber = bigDecimalLat - previousLat;
             int rawLonNumber = bigDecimalLon - previousLon;
             previousLat = bigDecimalLat;
