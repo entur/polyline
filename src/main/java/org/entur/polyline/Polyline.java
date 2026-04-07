@@ -1,27 +1,47 @@
 package org.entur.polyline;
 
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
-
+/**
+ * Static class that provides functionality to either encode or decode a polyline. For encoding we support either a collection or an iterator.
+ * For decoding we support Stream, Iterator or a list
+ */
 public class Polyline {
+
+    //All functions in class are static and don't require instantiation so we prevent it with private constructor
+    private Polyline() {
+    }
 
     private static final double POWER = 1e+5;
 
     /**
-     * Encodes a list of coordinates to a polyline string.
+     * Encodes a collection of coordinates to a polyline string.
      *
-     * @param points List of coordinates. Each inner set is a set of 2 points, first being latitude and second longitude
+     * @param points Collection of coordinates. Each inner set is a set of 2 points, first being latitude and second longitude
      * @return A polyline string of the coordinates
      */
-    public static String encode(List<Coordinate> points) {
+    public static String encode(Collection<Coordinate> points) {
+        return encode(points.iterator());
+    }
+
+    /**
+     * Encodes a list of coordinates to a polyline string. This method accepts a iterator, allowing us to send a stream iterator for lazy evaluation.
+     * This lets us lazily wrap objects into Coordinate from any stream type through Stream().iterator()
+     *
+     * @param points Iterator of coordinates. Each inner set is a set of 2 points, first being latitude and second longitude
+     * @return A polyline string of the coordinates
+     */
+    public static String encode(Iterator<Coordinate> points) {
         StringBuilder result = new StringBuilder();
         int previousLat = 0;
         int previousLon = 0;
 
-        for (Coordinate point : points) {
+        while (points.hasNext()) {
+            Coordinate point = points.next();
             double lat = point.latitude();
             double lon = point.longitude();
 

@@ -1,0 +1,48 @@
+name: "Build and release"
+
+on:
+  push:
+    branches:
+      - "main"
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@d156388eb19639ec20ade50009f3d199ce1e2808 # v4.1.0
+
+      - name: Build with Gradle Wrapper
+        run: ./gradlew test
+
+      - name: Upload Test Report
+        uses: dorny/test-reporter@v2
+        if: always()
+        with:
+          name: test-results
+          path: build/test-results/test/*.xml
+          reporter: java-junit
+      - name: Upload test artifacts
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-results
+          path: build/test-results/test/*.xml
+          overwrite: true
+
+  publish-release:
+    name: Publish release to maven central
+    if: github.ref == 'refs/heads/main'
+    uses: entur/gha-maven-central/.github/workflows/gradle-publish.yml@v1
+    secrets: inherit
