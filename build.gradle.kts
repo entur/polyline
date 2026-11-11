@@ -11,6 +11,11 @@ java {
     withSourcesJar()
 }
 
+// Compile for Java 17 regardless of which JDK runs the build, so the published jar works on Java 17+
+tasks.withType<JavaCompile>().configureEach {
+    options.release = 17
+}
+
 val stagingRepositoryPath: String = "${rootDir.getCanonicalFile()}/build/staging-deploy"
 extra.apply {
     set("stagingRepositoryPath", stagingRepositoryPath)
